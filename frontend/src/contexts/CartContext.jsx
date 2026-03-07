@@ -1,4 +1,5 @@
 import React, { createContext, useReducer, useEffect } from 'react';
+import { toast } from 'react-toastify';
 
 const CartContext = createContext();
 
@@ -61,11 +62,19 @@ const CartProvider = ({ children }) => {
         variantSelected 
       }
     });
+    toast.success(`${product.name} added to cart`);
   };
 
-  const removeFromCart = (id) => dispatch({ type: 'REMOVE_ITEM', payload: id });
+  const removeFromCart = (id) => {
+    dispatch({ type: 'REMOVE_ITEM', payload: id });
+    toast.info('Item removed from cart');
+  };
+  
   const updateQty = (id, qty) => dispatch({ type: 'UPDATE_QTY', payload: { id, qty } });
-  const clearCart = () => dispatch({ type: 'CLEAR_CART' });
+  const clearCart = () => {
+    dispatch({ type: 'CLEAR_CART' });
+    toast.info('Cart cleared');
+  };
 
   const cartTotal = state.items.reduce((total, item) => total + item.price * item.qty, 0);
   const cartCount = state.items.reduce((count, item) => count + item.qty, 0);
