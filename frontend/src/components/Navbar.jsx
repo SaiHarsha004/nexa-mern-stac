@@ -28,7 +28,7 @@ export const Navbar = ({ onCartClick }) => {
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
-            ? 'bg-white/80 backdrop-blur-2xl shadow-[0_1px_0_rgba(0,0,0,0.06)]'
+            ? 'bg-white/70 backdrop-blur-2xl backdrop-saturate-150 shadow-sm border-b border-white/20'
             : 'bg-transparent'
         }`}
       >

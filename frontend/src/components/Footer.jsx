@@ -25,7 +25,7 @@ const footerNav = {
 
 export const Footer = () => {
   return (
-    <footer className="bg-black text-white pt-24 pb-12">
+    <footer className="bg-neutral-950 text-white pt-24 pb-12 border-t border-neutral-900">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         {/* Top */}
         <div className="grid grid-cols-2 md:grid-cols-12 gap-12 mb-20">
