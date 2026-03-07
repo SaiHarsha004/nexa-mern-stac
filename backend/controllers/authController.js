@@ -2,6 +2,7 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const { generateToken, generateRefreshToken } = require('../utils/generateToken');
 const logger = require('../utils/logger');
+const { sendVerification, sendReset } = require('../services/emailService');
 
 // @desc    Register a new user
 // @route   POST /api/auth/register
@@ -26,6 +27,11 @@ const registerUser = async (req, res, next) => {
     });
 
     if (user) {
+      try {
+        await sendVerification(user.email, generateToken(user._id));
+      } catch (err) {
+        logger.error(`Failed to send verification email: ${err.message}`);
+      }
       res.status(201).json({
         success: true,
         accessToken: generateToken(user._id),
@@ -140,13 +146,13 @@ const forgotPassword = async (req, res, next) => {
       throw new Error('User not found');
     }
     
-    // Create a temporary reset token valid for 15 minutes using the User ID
     const resetToken = require('jsonwebtoken').sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '15m' });
     
-    // In a real application, send this link via email.
-    // For this demo, we'll log it to console and return it carefully.
-    const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
-    logger.info(`Password reset requested for ${email}. Link: ${resetUrl}`);
+    try {
+      await sendReset(user.email, resetToken);
+    } catch (err) {
+      logger.error(`Failed to send reset email: ${err.message}`);
+    }
     
     res.json({
       success: true,
