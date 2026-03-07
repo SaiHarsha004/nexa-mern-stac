@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* ────────────────────────────────────────────────────────
+   Premium Design System – Apple / Good Meat Aesthetic
+   ──────────────────────────────────────────────────────── */
+@theme {
+  /* Monochrome palette – no generic blues or greens */
+  --color-primary: #111111;
+  --color-secondary: #6b7280;
+  --color-accent: #e5e7eb;
+  --color-background: #ffffff;
+  --color-surface: #fafafa;
+  --color-text-main: #111111;
+  --color-text-muted: #6b7280;
+
+  /* Premium typography */
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-background text-text-main font-body;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading font-semibold tracking-tight;
+  }
+  ::selection {
+    background: #111;
+    color: #fff;
+  }
+}
+
+/* Hide scrollbar for carousels */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

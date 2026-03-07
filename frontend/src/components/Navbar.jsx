@@ -1,0 +1,128 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { ShoppingCart, User, Menu, X, Search } from 'lucide-react';
+import { useCart } from '../hooks/useCart';
+import { motion, AnimatePresence } from 'framer-motion';
+
+export const Navbar = ({ onCartClick }) => {
+  const { cartCount } = useCart();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const navLinks = [
+    { to: '/products', label: 'Shop' },
+    { to: '/products?category=Laptops', label: 'Laptops' },
+    { to: '/products?category=Phones', label: 'Phones' },
+    { to: '/products?category=Audio', label: 'Audio' },
+    { to: '/products?category=Gaming', label: 'Gaming' },
+  ];
+
+  return (
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+          scrolled
+            ? 'bg-white/80 backdrop-blur-2xl shadow-[0_1px_0_rgba(0,0,0,0.06)]'
+            : 'bg-transparent'
+        }`}
+      >
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
+          <div className="h-16 flex items-center justify-between">
+            {/* Logo */}
+            <Link
+              to="/"
+              className="text-xl font-bold tracking-[-0.02em] text-black z-10"
+            >
+              MERN<span className="text-neutral-400">Store</span>
+            </Link>
+
+            {/* Desktop Nav */}
+            <nav className="hidden lg:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="text-[13px] font-medium text-neutral-500 hover:text-black transition-colors duration-300"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Right actions */}
+            <div className="flex items-center gap-5 z-10">
+              <Link
+                to="/search"
+                className="text-neutral-600 hover:text-black transition-colors"
+              >
+                <Search size={18} strokeWidth={1.5} />
+              </Link>
+              <Link
+                to="/profile"
+                className="text-neutral-600 hover:text-black transition-colors hidden sm:block"
+              >
+                <User size={18} strokeWidth={1.5} />
+              </Link>
+              <button
+                onClick={onCartClick}
+                className="relative text-neutral-600 hover:text-black transition-colors"
+              >
+                <ShoppingCart size={18} strokeWidth={1.5} />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2.5 bg-black text-white text-[10px] font-semibold w-4 h-4 rounded-full flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
+              <button
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="lg:hidden text-black"
+              >
+                {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-40 bg-white pt-20 px-8"
+          >
+            <nav className="flex flex-col gap-6">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={() => setMobileOpen(false)}
+                  className="text-2xl font-medium text-black hover:text-neutral-500 transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ))}
+              <Link
+                to="/profile"
+                onClick={() => setMobileOpen(false)}
+                className="text-2xl font-medium text-black hover:text-neutral-500 transition-colors"
+              >
+                Account
+              </Link>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+};

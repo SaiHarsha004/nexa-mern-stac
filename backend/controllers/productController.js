@@ -1,0 +1,147 @@
+const Product = require('../models/Product');
+
+// @desc    Fetch all products with pagination, search, sorting, and filtering
+// @route   GET /api/products
+// @access  Public
+const getProducts = async (req, res, next) => {
+  try {
+    const pageSize = Number(req.query.pageSize) || 12;
+    const page = Number(req.query.pageNumber) || 1;
+    
+    // Search by keyword (text index)
+    const keyword = req.query.keyword
+      ? { $text: { $search: req.query.keyword } }
+      : {};
+
+    // Filters
+    let filters = { ...keyword };
+    if (req.query.category) filters.category = req.query.category;
+    if (req.query.brand) filters.brand = req.query.brand;
+    
+    // Price range filtering
+    if (req.query.minPrice || req.query.maxPrice) {
+      filters.price = {};
+      if (req.query.minPrice) filters.price.$gte = Number(req.query.minPrice);
+      if (req.query.maxPrice) filters.price.$lte = Number(req.query.maxPrice);
+    }
+
+    // Sorting
+    let sortObj = { createdAt: -1 }; // Default: Newest
+    if (req.query.sort) {
+      if (req.query.sort === 'price_asc') sortObj = { price: 1 };
+      else if (req.query.sort === 'price_desc') sortObj = { price: -1 };
+      else if (req.query.sort === 'rating') sortObj = { averageRating: -1 };
+    }
+
+    const count = await Product.countDocuments({ ...filters });
+    const products = await Product.find({ ...filters })
+      .sort(sortObj)
+      .limit(pageSize)
+      .skip(pageSize * (page - 1));
+
+    res.json({
+      success: true,
+      products,
+      page,
+      pages: Math.ceil(count / pageSize),
+      total: count
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Fetch single product
+// @route   GET /api/products/:id
+// @access  Public
+const getProductById = async (req, res, next) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    if (product) {
+      res.json({ success: true, product });
+    } else {
+      res.status(404);
+      throw new Error('Product not found');
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Create a product
+// @route   POST /api/products
+// @access  Private/Admin
+const createProduct = async (req, res, next) => {
+  try {
+    const product = new Product({
+      name: req.body.name,
+      price: req.body.price,
+      description: req.body.description,
+      brand: req.body.brand,
+      category: req.body.category,
+      totalStock: req.body.totalStock || 0,
+      variants: req.body.variants || [],
+      images: req.body.images || [],
+    });
+
+    const createdProduct = await product.save();
+    res.status(201).json({ success: true, product: createdProduct });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Update a product
+// @route   PUT /api/products/:id
+// @access  Private/Admin
+const updateProduct = async (req, res, next) => {
+  try {
+    const product = await Product.findById(req.params.id);
+
+    if (product) {
+      product.name = req.body.name || product.name;
+      product.price = req.body.price || product.price;
+      product.description = req.body.description || product.description;
+      product.brand = req.body.brand || product.brand;
+      product.category = req.body.category || product.category;
+      if (req.body.variants) product.variants = req.body.variants;
+      if (req.body.images) product.images = req.body.images;
+      if (req.body.totalStock !== undefined) product.totalStock = req.body.totalStock;
+
+      const updatedProduct = await product.save();
+      res.json({ success: true, product: updatedProduct });
+    } else {
+      res.status(404);
+      throw new Error('Product not found');
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Delete a product
+// @route   DELETE /api/products/:id
+// @access  Private/Admin
+const deleteProduct = async (req, res, next) => {
+  try {
+    const product = await Product.findById(req.params.id);
+
+    if (product) {
+      await Product.deleteOne({ _id: req.params.id });
+      res.json({ success: true, message: 'Product removed' });
+    } else {
+      res.status(404);
+      throw new Error('Product not found');
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  getProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+};
