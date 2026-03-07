@@ -15,6 +15,10 @@ const { apiLimiter } = require('./middlewares/rateLimiter');
 app.use(apiLimiter);
 setupSecurityMiddlewares(app);
 
+// Stripe Webhook MUST be before express.json()
+const { handleWebhook } = require('./services/paymentService');
+app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), handleWebhook);
+
 // Parsers & Logging
 const { requestLogger } = require('./middlewares/logger');
 app.use(express.json());
@@ -24,6 +28,7 @@ app.use(requestLogger);
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
 const orderRoutes = require('./routes/orderRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
 const { notFound, errorHandler } = require('./middlewares/errorMiddleware');
 
 // Basic Healthcheck
@@ -35,6 +40,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/payments', paymentRoutes);
 
 // Error Middleware
 app.use(notFound);
