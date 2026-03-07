@@ -9,14 +9,11 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Security Middlewares
-const rateLimit = require('express-rate-limit');
-const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }); // 100 requests per 15 minutes
-app.use(limiter);
-app.use(helmet());
-app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
-  credentials: true
-}));
+const { setupSecurityMiddlewares } = require('./middlewares/security');
+const { apiLimiter } = require('./middlewares/rateLimiter');
+
+app.use(apiLimiter);
+setupSecurityMiddlewares(app);
 
 // Parsers & Logging
 app.use(express.json());
