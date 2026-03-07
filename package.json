@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test:all": "npm test --prefix backend && npm test --prefix frontend",
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "dev": "docker-compose up --build",
+    "prod": "docker-compose -f docker-compose.prod.yml up --build -d"
   },
   "keywords": [],
   "author": "",
