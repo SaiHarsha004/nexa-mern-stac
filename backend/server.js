@@ -16,8 +16,9 @@ app.use(apiLimiter);
 setupSecurityMiddlewares(app);
 
 // Parsers & Logging
+const { requestLogger } = require('./middlewares/logger');
 app.use(express.json());
-app.use(morgan('dev'));
+app.use(requestLogger);
 
 // Route dependencies
 const authRoutes = require('./routes/authRoutes');
