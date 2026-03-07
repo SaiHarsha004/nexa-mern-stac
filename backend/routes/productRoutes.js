@@ -7,15 +7,21 @@ const {
   updateProduct,
   deleteProduct,
   uploadProductImage,
+  bulkUploadProducts,
 } = require('../controllers/productController');
 const { protect, authorize } = require('../middlewares/authMiddleware');
 const { upload } = require('../services/imageService');
+const multer = require('multer');
+
+// Memory storage for CSV parsing
+const uploadMem = multer({ storage: multer.memoryStorage() });
 
 router.route('/')
   .get(getProducts)
   .post(protect, authorize('admin', 'manager'), createProduct);
 
 router.post('/upload', protect, authorize('admin', 'manager'), upload.single('image'), uploadProductImage);
+router.post('/bulk-upload', protect, authorize('admin', 'manager'), uploadMem.single('file'), bulkUploadProducts);
 
 router.route('/:id')
   .get(getProductById)

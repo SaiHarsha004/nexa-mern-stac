@@ -170,3 +170,47 @@ module.exports = {
   deleteProduct,
   uploadProductImage,
 };
+
+const csv = require('csvtojson');
+
+// @desc    Bulk upload products via CSV
+// @route   POST /api/products/bulk
+// @access  Private/Admin
+const bulkUploadProducts = async (req, res, next) => {
+  try {
+    if (!req.file || !req.file.buffer) {
+      res.status(400);
+      throw new Error('Please upload a CSV file');
+    }
+
+    const jsonArray = await csv().fromString(req.file.buffer.toString('utf-8'));
+    
+    if (!jsonArray || jsonArray.length === 0) {
+      res.status(400);
+      throw new Error('CSV is empty or invalid');
+    }
+
+    const productsToInsert = jsonArray.map((row) => ({
+      name: row.name,
+      price: Number(row.price),
+      description: row.description,
+      brand: row.brand,
+      category: row.category,
+      totalStock: Number(row.totalStock) || 0,
+      variants: row.variants ? JSON.parse(row.variants) : [],
+      images: row.images ? JSON.parse(row.images) : [],
+    }));
+
+    const result = await Product.insertMany(productsToInsert);
+
+    res.status(201).json({
+      success: true,
+      count: result.length,
+      message: `${result.length} products added successfully`,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports.bulkUploadProducts = bulkUploadProducts;
