@@ -138,10 +138,35 @@ const deleteProduct = async (req, res, next) => {
   }
 };
 
+// @desc    Upload product image
+// @route   POST /api/products/upload
+// @access  Private/Admin
+const uploadProductImage = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      res.status(400);
+      throw new Error('No image file provided');
+    }
+    
+    // req.file contains the Cloudinary info (e.g., path = URL, filename = public_id)
+    res.status(200).json({
+      success: true,
+      image: {
+        url: req.file.path,
+        public_id: req.file.filename,
+        altText: req.body.altText || ''
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getProducts,
   getProductById,
   createProduct,
   updateProduct,
   deleteProduct,
+  uploadProductImage,
 };
