@@ -23,7 +23,7 @@ export const AdminDashboard = () => {
           </div>
           <div>
             <p className="text-sm text-slate-500 font-medium">Total Revenue</p>
-            <h4 className="text-2xl font-bold font-heading text-slate-800">$45,231.89</h4>
+            <h4 className="text-2xl font-bold text-slate-800">$45,231.89</h4>
           </div>
         </div>
         
@@ -33,7 +33,7 @@ export const AdminDashboard = () => {
           </div>
           <div>
             <p className="text-sm text-slate-500 font-medium">Total Orders</p>
-            <h4 className="text-2xl font-bold font-heading text-slate-800">+1,234</h4>
+            <h4 className="text-2xl font-bold text-slate-800">+1,234</h4>
           </div>
         </div>
 
@@ -43,7 +43,7 @@ export const AdminDashboard = () => {
           </div>
           <div>
             <p className="text-sm text-slate-500 font-medium">New Customers</p>
-            <h4 className="text-2xl font-bold font-heading text-slate-800">+56</h4>
+            <h4 className="text-2xl font-bold text-slate-800">+56</h4>
           </div>
         </div>
 
@@ -53,7 +53,7 @@ export const AdminDashboard = () => {
           </div>
           <div>
             <p className="text-sm text-slate-500 font-medium">Active Products</p>
-            <h4 className="text-2xl font-bold font-heading text-slate-800">432</h4>
+            <h4 className="text-2xl font-bold text-slate-800">432</h4>
           </div>
         </div>
       </div>
