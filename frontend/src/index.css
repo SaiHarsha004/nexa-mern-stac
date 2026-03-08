@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@config "./tailwind.config.js";
 
 /* ────────────────────────────────────────────────────────
    Premium Design System – Apple / Good Meat Aesthetic
@@ -7,16 +6,36 @@
 @theme {
   /* Monochrome palette – no generic blues or greens */
   --color-primary: #111111;
+  --color-primary-foreground: #ffffff;
   --color-secondary: #6b7280;
   --color-accent: #e5e7eb;
   --color-background: #ffffff;
   --color-surface: #fafafa;
   --color-text-main: #111111;
   --color-text-muted: #6b7280;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+
+  /* Neutral scale */
+  --color-neutral-50: #f9fafb;
+  --color-neutral-100: #f3f4f6;
+  --color-neutral-200: #e5e7eb;
+  --color-neutral-300: #d1d5db;
+  --color-neutral-400: #9ca3af;
+  --color-neutral-500: #6b7280;
+  --color-neutral-600: #4b5563;
+  --color-neutral-700: #374151;
+  --color-neutral-800: #1f2937;
+  --color-neutral-900: #111827;
+  --color-neutral-950: #030712;
 
   /* Premium typography */
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-heading: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Outfit", sans-serif;
+  --font-sans: "Inter", sans-serif;
 }
 
 @layer base {
@@ -26,7 +45,8 @@
     -moz-osx-font-smoothing: grayscale;
   }
   body {
-    @apply bg-background text-text-main font-body;
+    @apply bg-background text-text-main;
+    font-family: var(--font-body);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   h1,
@@ -35,7 +55,8 @@
   h4,
   h5,
   h6 {
-    @apply font-heading font-semibold tracking-tight;
+    font-family: var(--font-heading);
+    @apply font-semibold tracking-tight;
   }
   ::selection {
     background: #111;
