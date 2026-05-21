@@ -61,7 +61,7 @@ export const Checkout = () => {
       {/* Stepper */}
       <div className="flex justify-center mb-12 relative max-w-2xl mx-auto">
         <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-200 -z-10 -translate-y-1/2 rounded max-w-[80%] mx-auto"></div>
-        {steps.map((step, idx) => (
+        {steps.map((step) => (
           <div key={step.id} className={`flex flex-col items-center w-1/3 ${currentStep >= step.id ? 'text-primary' : 'text-slate-400'}`}>
             <div className={`w-12 h-12 rounded-full flex items-center justify-center border-4 border-white mb-2 transition-colors ${
               currentStep === step.id ? 'bg-primary text-white shadow-lg shadow-primary/20' : 

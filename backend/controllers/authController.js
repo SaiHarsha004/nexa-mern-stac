@@ -147,6 +147,7 @@ const forgotPassword = async (req, res, next) => {
     }
     
     const resetToken = require('jsonwebtoken').sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '15m' });
+    const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password/${resetToken}`;
     
     try {
       await sendReset(user.email, resetToken);

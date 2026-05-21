@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useId } from 'react';
 import PropTypes from 'prop-types';
 
 export const Input = forwardRef(({
@@ -10,7 +10,8 @@ export const Input = forwardRef(({
   required = false,
   ...props
 }, ref) => {
-  const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
+  const defaultId = useId();
+  const inputId = id || defaultId;
   const errorId = `${inputId}-error`;
   const helperId = `${inputId}-helper`;
 

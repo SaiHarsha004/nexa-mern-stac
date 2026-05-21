@@ -28,7 +28,8 @@ export const AdminProducts = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this product?')) return;
     try {
-      await fetch(`/api/products/${id}`, { method: 'DELETE' });
+
+      await productService.deleteProduct(id);
       setProducts(prev => prev.filter(p => p._id !== id));
     } catch {
       alert('Failed to delete product');
