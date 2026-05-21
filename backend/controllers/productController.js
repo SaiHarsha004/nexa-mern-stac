@@ -8,21 +8,33 @@ const getProducts = async (req, res, next) => {
     const pageSize = Number(req.query.pageSize) || 12;
     const page = Number(req.query.pageNumber) || 1;
     
-    // Search by keyword (text index)
+    // Search by keyword (regex partial match)
     const keyword = req.query.keyword
-      ? { $text: { $search: req.query.keyword } }
+      ? { name: { $regex: req.query.keyword, $options: 'i' } }
       : {};
 
     // Filters
     let filters = { ...keyword };
     if (req.query.category) filters.category = req.query.category;
-    if (req.query.brand) filters.brand = req.query.brand;
+    if (req.query.brand) filters.brand = { $regex: req.query.brand, $options: 'i' };
     
     // Price range filtering
     if (req.query.minPrice || req.query.maxPrice) {
       filters.price = {};
       if (req.query.minPrice) filters.price.$gte = Number(req.query.minPrice);
       if (req.query.maxPrice) filters.price.$lte = Number(req.query.maxPrice);
+    }
+
+    // Rating filter
+    if (req.query.rating) {
+      filters.averageRating = { $gte: Number(req.query.rating) };
+    }
+
+    // Availability filter
+    if (req.query.inStock === 'true') {
+      filters.totalStock = { $gt: 0 };
+    } else if (req.query.inStock === 'false') {
+      filters.totalStock = 0;
     }
 
     // Sorting

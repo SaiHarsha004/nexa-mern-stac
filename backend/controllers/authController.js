@@ -34,8 +34,8 @@ const registerUser = async (req, res, next) => {
       }
       res.status(201).json({
         success: true,
-        accessToken: generateToken(user._id),
-        refreshToken: generateRefreshToken(user._id),
+        accessToken: generateToken(user._id, user.role),
+        refreshToken: generateRefreshToken(user._id, user.role),
         user: {
           _id: user._id,
           name: user.name,
@@ -73,8 +73,8 @@ const loginUser = async (req, res, next) => {
 
     res.json({
       success: true,
-      accessToken: generateToken(user._id),
-      refreshToken: generateRefreshToken(user._id),
+      accessToken: generateToken(user._id, user.role),
+      refreshToken: generateRefreshToken(user._id, user.role),
       user: {
         _id: user._id,
         name: user.name,
@@ -102,7 +102,7 @@ const refreshToken = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
     
     // Issue new access token
-    const newAccessToken = generateToken(decoded.id);
+    const newAccessToken = generateToken(decoded.id, decoded.role);
     
     res.json({
       success: true,

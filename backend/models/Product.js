@@ -25,6 +25,11 @@ const productSchema = new mongoose.Schema({
     min: 0,
     index: true // For price filtering
   },
+  discountPrice: {
+    type: Number,
+    min: 0,
+    default: 0
+  },
   category: {
     type: String,
     required: [true, 'Category is required'],
@@ -57,7 +62,11 @@ const productSchema = new mongoose.Schema({
   featured: {
     type: Boolean,
     default: false
-  }
+  },
+  tags: [{
+    type: String,
+    trim: true
+  }]
 }, {
   timestamps: true
 });
@@ -67,6 +76,20 @@ productSchema.pre('save', function(next) {
     this.totalStock = this.variants.reduce((acc, variant) => acc + variant.stock, 0);
   }
   next();
+});
+
+// Explicitly define a robust compound text index for the search engine
+productSchema.index({ 
+  name: 'text', 
+  description: 'text', 
+  category: 'text' 
+}, {
+  weights: {
+    name: 10,
+    category: 5,
+    description: 1
+  },
+  name: "TextSearchIndex"
 });
 
 module.exports = mongoose.model('Product', productSchema);

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingCart, User, Menu, X, Search } from 'lucide-react';
+import { ShoppingCart, User, Menu, X } from 'lucide-react';
 import { useCart } from '../hooks/useCart';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SearchBar } from './SearchBar';
 
 export const Navbar = ({ onCartClick }) => {
   const { cartCount } = useCart();
@@ -16,11 +17,12 @@ export const Navbar = ({ onCartClick }) => {
   }, []);
 
   const navLinks = [
-    { to: '/products', label: 'Shop' },
-    { to: '/products?category=Laptops', label: 'Laptops' },
-    { to: '/products?category=Phones', label: 'Phones' },
-    { to: '/products?category=Audio', label: 'Audio' },
-    { to: '/products?category=Gaming', label: 'Gaming' },
+    { to: '/products', label: 'Shop All' },
+    { to: '/search?category=Laptops', label: 'Laptops' },
+    { to: '/search?category=Phones', label: 'Phones' },
+    { to: '/search?category=Fashion', label: 'Fashion' },
+    { to: '/search?category=Shoes', label: 'Shoes' },
+    { to: '/search?category=Gaming', label: 'Gaming' },
   ];
 
   return (
@@ -37,9 +39,10 @@ export const Navbar = ({ onCartClick }) => {
             {/* Logo */}
             <Link
               to="/"
-              className="text-xl font-bold tracking-[-0.02em] text-black z-10"
+              className="flex items-center gap-2 z-10 shrink-0"
             >
-              MERN<span className="text-neutral-400">Store</span>
+              <img src="/logo.svg" alt="Nexa" className="w-8 h-8" />
+              <span className="text-xl font-bold tracking-[-0.02em] text-black">Nexa</span>
             </Link>
 
             {/* Desktop Nav */}
@@ -56,13 +59,10 @@ export const Navbar = ({ onCartClick }) => {
             </nav>
 
             {/* Right actions */}
-            <div className="flex items-center gap-5 z-10">
-              <Link
-                to="/search"
-                className="text-neutral-600 hover:text-black transition-colors"
-              >
-                <Search size={18} strokeWidth={1.5} />
-              </Link>
+            <div className="flex items-center gap-5 z-10 shrink-0">
+              <div className="hidden md:block w-48 lg:w-64">
+                <SearchBar />
+              </div>
               <Link
                 to="/profile"
                 className="text-neutral-600 hover:text-black transition-colors hidden sm:block"

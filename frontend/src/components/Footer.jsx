@@ -31,9 +31,10 @@ export const Footer = () => {
         <div className="grid grid-cols-2 md:grid-cols-12 gap-12 mb-20">
           {/* Brand */}
           <div className="col-span-2 md:col-span-4">
-            <h3 className="text-2xl font-bold tracking-[-0.02em] mb-6">
-              MERN<span className="text-neutral-500">Store</span>
-            </h3>
+            <div className="flex items-center gap-2 mb-6">
+              <img src="/logo.svg" alt="Nexa" className="w-9 h-9" />
+              <span className="text-2xl font-bold tracking-[-0.02em] text-white">Nexa</span>
+            </div>
             <p className="text-neutral-400 text-sm leading-relaxed max-w-xs mb-8">
               Redefining the standard for modern commerce. Products crafted for
               performance, elegance, and the way you live.
@@ -85,7 +86,7 @@ export const Footer = () => {
         {/* Bottom */}
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-xs text-neutral-500">
-            &copy; {new Date().getFullYear()} MERNStore Inc. All rights reserved.
+            &copy; {new Date().getFullYear()} Nexa. All rights reserved.
           </p>
           <div className="flex items-center gap-6 text-xs text-neutral-500">
             <Link to="/privacy" className="hover:text-white transition-colors">

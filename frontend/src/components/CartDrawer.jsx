@@ -93,12 +93,38 @@ export const CartDrawer = ({ isOpen, onClose }) => {
 
         {/* Footer */}
         {cart.length > 0 && (
-          <div className="p-8 border-t border-neutral-100 bg-white">
-            <div className="flex items-center justify-between mb-4">
+          <div className="p-8 border-t border-neutral-100 bg-white space-y-5">
+            {/* Free Shipping Progress */}
+            {(() => {
+              const FREE_SHIPPING_THRESHOLD = 100;
+              const progress = Math.min((cartTotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
+              const remaining = Math.max(FREE_SHIPPING_THRESHOLD - cartTotal, 0);
+              return (
+                <div>
+                  <div className="flex items-center justify-between text-xs mb-1.5">
+                    <span className="text-neutral-500">
+                      {remaining > 0 ? `$${remaining.toFixed(2)} away from free shipping` : '🎉 You qualify for free shipping!'}
+                    </span>
+                    <span className="font-semibold text-neutral-700">${FREE_SHIPPING_THRESHOLD}</span>
+                  </div>
+                  <div className="w-full h-2 bg-neutral-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-emerald-500 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Coupon Code */}
+            <div className="flex gap-2">
+              <input type="text" placeholder="Coupon code" className="flex-1 px-4 py-2.5 text-sm border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+              <button className="px-5 py-2.5 text-sm font-medium bg-neutral-100 hover:bg-neutral-200 rounded-lg transition-colors text-neutral-700">Apply</button>
+            </div>
+
+            <div className="flex items-center justify-between">
               <span className="text-neutral-500 font-medium">Subtotal</span>
               <span className="font-bold text-2xl tracking-tighter text-black">${cartTotal.toFixed(2)}</span>
             </div>
-            <p className="text-sm text-neutral-400 mb-8">Shipping & taxes calculated at checkout.</p>
+            <p className="text-sm text-neutral-400">Shipping & taxes calculated at checkout.</p>
             <Link to="/checkout" onClick={onClose} className="block">
               <Button size="lg" className="w-full group">
                 Proceed to Checkout

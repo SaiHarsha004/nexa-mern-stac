@@ -1,9 +1,11 @@
 import React, { createContext, useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { authService } from '../services/authService';
 
 const AuthContext = createContext();
 
 const AuthProvider = ({ children }) => {
+  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -29,6 +31,7 @@ const AuthProvider = ({ children }) => {
     localStorage.setItem('token', data.accessToken);
     localStorage.setItem('refreshToken', data.refreshToken);
     setUser(data.user);
+    return data.user;
   };
 
   const register = async (userData) => {
@@ -41,6 +44,7 @@ const AuthProvider = ({ children }) => {
   const logout = () => {
     authService.logout();
     setUser(null);
+    navigate('/login');
   };
 
   return (
