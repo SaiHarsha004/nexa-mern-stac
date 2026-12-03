@@ -119,7 +119,7 @@ const refreshToken = async (req, res, next) => {
 // @access  Private
 const getUserProfile = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user._id);
+    const user = await User.findById(req.user._id).populate('wishlist');
     if (user) {
       res.json({
         success: true,
@@ -129,6 +129,103 @@ const getUserProfile = async (req, res, next) => {
       res.status(404);
       throw new Error('User not found');
     }
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Update user profile
+// @route   PUT /api/auth/me
+// @access  Private
+const updateUserProfile = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user) {
+      res.status(404);
+      throw new Error('User not found');
+    }
+
+    if (req.body.name && req.body.name.trim()) {
+      user.name = req.body.name.trim();
+    }
+    if (req.body.password && req.body.password.length >= 6) {
+      const salt = await bcrypt.genSalt(10);
+      user.password = await bcrypt.hash(req.body.password, salt);
+    }
+
+    const updated = await user.save();
+    await updated.populate('wishlist');
+
+    res.json({
+      success: true,
+      user: {
+        _id: updated._id,
+        name: updated.name,
+        email: updated.email,
+        role: updated.role,
+        wishlist: updated.wishlist,
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Toggle product in user wishlist
+// @route   POST /api/auth/wishlist/:productId
+// @access  Private
+const toggleWishlist = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      res.status(404);
+      throw new Error('User not found');
+    }
+    const { productId } = req.params;
+    const exists = user.wishlist.some(id => id.toString() === productId);
+    if (exists) {
+      user.wishlist = user.wishlist.filter(id => id.toString() !== productId);
+    } else {
+      user.wishlist.push(productId);
+    }
+    await user.save();
+    await user.populate('wishlist');
+    res.json({
+      success: true,
+      wishlisted: !exists,
+      wishlist: user.wishlist,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get all users with order stats (Admin)
+// @route   GET /api/auth/users
+// @access  Private/Admin
+const getUsers = async (req, res, next) => {
+  try {
+    const Order = require('../models/Order');
+    const [users, orderAgg] = await Promise.all([
+      User.find({}).sort({ createdAt: -1 }).lean(),
+      Order.aggregate([
+        { $group: { _id: '$user', orders: { $sum: 1 }, spent: { $sum: '$totalPrice' } } }
+      ])
+    ]);
+    const statsByUser = new Map(orderAgg.map(o => [String(o._id), { orders: o.orders, spent: o.spent }]));
+    const enriched = users.map(u => {
+      const st = statsByUser.get(String(u._id)) || { orders: 0, spent: 0 };
+      return {
+        _id: u._id,
+        name: u.name,
+        email: u.email,
+        role: u.role,
+        createdAt: u.createdAt,
+        orders: st.orders,
+        spent: st.spent,
+      };
+    });
+    res.json({ success: true, users: enriched });
   } catch (error) {
     next(error);
   }
@@ -158,7 +255,7 @@ const forgotPassword = async (req, res, next) => {
     res.json({
       success: true,
       message: 'Password reset link sent to email (Check server console for demo link)',
-      resetUrl // included for simple local testing without email setup
+      resetUrl
     });
   } catch (error) {
     next(error);
@@ -201,6 +298,9 @@ module.exports = {
   loginUser,
   refreshToken,
   getUserProfile,
+  updateUserProfile,
+  toggleWishlist,
+  getUsers,
   forgotPassword,
   resetPassword,
 };

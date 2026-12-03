@@ -1,15 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { productService } from '../services/productService';
 
-export const SearchBar = () => {
+export const SearchBar = ({ onNavigate }) => {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const navigate = useNavigate();
+  const inputId = useId();
+  const containerRef = useRef(null);
 
-  // Debounce search suggestions
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleClickOutside);
+    return () => document.removeEventListener('pointerdown', handleClickOutside);
+  }, []);
+
   useEffect(() => {
     const fetchSuggestions = async () => {
       if (query.trim().length > 1) {
@@ -26,7 +37,7 @@ export const SearchBar = () => {
       }
     };
 
-    const debounceTimer = setTimeout(fetchSuggestions, 300);
+    const debounceTimer = setTimeout(fetchSuggestions, 250);
     return () => clearTimeout(debounceTimer);
   }, [query]);
 
@@ -34,7 +45,8 @@ export const SearchBar = () => {
     e.preventDefault();
     if (query.trim()) {
       setShowSuggestions(false);
-      navigate(`/search?q=${encodeURIComponent(query)}`);
+      navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+      if (onNavigate) onNavigate();
     }
   };
 
@@ -42,45 +54,67 @@ export const SearchBar = () => {
     setQuery('');
     setShowSuggestions(false);
     navigate(`/product/${product._id}`);
+    if (onNavigate) onNavigate();
   };
 
   return (
-    <div className="relative w-full max-w-xl">
+    <search ref={containerRef} className="relative w-full max-w-xl">
       <form onSubmit={handleSearch} className="relative">
+        <label htmlFor={inputId} className="visually-hidden">
+          Search products
+        </label>
         <input
-          type="text"
+          id={inputId}
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search products, brands and categories..."
-          className="w-full pl-10 pr-4 py-2 rounded-full border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary font-body text-sm bg-slate-50"
+          onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setShowSuggestions(false);
+          }}
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="search"
+          placeholder="Search products, brands..."
+          className="w-full pl-9 pr-4 py-2 rounded-full border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-black font-body text-sm bg-white/95 text-neutral-900 placeholder:text-neutral-400"
         />
-        <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" size={16} aria-hidden="true" />
       </form>
 
-      {/* Auto-suggest Dropdown */}
       {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-100 z-50 overflow-hidden">
-          {suggestions.map((product) => (
-            <div
-              key={product._id}
-              onClick={() => handleSuggestionClick(product)}
-              className="px-4 py-3 hover:bg-slate-50 cursor-pointer flex items-center gap-3 transition-colors border-b last:border-0 border-slate-100"
-            >
-              <img src={product.images[0]?.url || 'https://via.placeholder.com/40'} alt={product.name} className="w-10 h-10 object-cover rounded-md" />
-              <div>
-                <p className="font-heading font-medium text-sm text-text-main line-clamp-1">{product.name}</p>
-                <p className="font-body text-xs text-primary font-semibold">${product.price.toFixed(2)}</p>
-              </div>
-            </div>
-          ))}
-          <div 
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-neutral-100 z-50 overflow-hidden">
+          {suggestions.map((product) => {
+            const hasDiscount = product.discountPrice > 0 && product.discountPrice < product.price;
+            const displayPrice = hasDiscount ? product.discountPrice : product.price;
+            return (
+              <button
+                type="button"
+                key={product._id}
+                onClick={() => handleSuggestionClick(product)}
+                className="w-full text-left px-4 py-3 hover:bg-neutral-50 cursor-pointer flex items-center gap-3 transition-colors border-b last:border-0 border-neutral-100"
+              >
+                <img
+                  src={product.images?.[0]?.url || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=200'}
+                  alt={product.name}
+                  className="w-10 h-10 object-cover rounded-lg bg-neutral-100 shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-heading font-medium text-sm text-neutral-900 truncate">{product.name}</p>
+                  <p className="font-body text-xs text-neutral-600 font-semibold">${displayPrice.toFixed(2)}</p>
+                </div>
+              </button>
+            );
+          })}
+          <button
+            type="button"
             onClick={handleSearch}
-            className="px-4 py-3 text-center text-sm font-medium text-primary hover:bg-slate-50 cursor-pointer"
+            className="w-full px-4 py-3 text-center text-sm font-semibold text-black bg-neutral-50 hover:bg-neutral-100 transition-colors"
           >
             See all results for "{query}"
-          </div>
+          </button>
         </div>
       )}
-    </div>
+    </search>
   );
 };

@@ -20,5 +20,9 @@ export const orderService = {
   updateOrderStatus: async (id, status) => {
     const response = await apiClient.put(`/orders/${id}/status`, { status });
     return response.data;
-  }
+  },
+  getDashboardStats: async () => {
+    const response = await apiClient.get('/orders/stats');
+    return response.data;
+  },
 };

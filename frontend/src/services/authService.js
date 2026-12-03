@@ -17,6 +17,18 @@ export const authService = {
     const response = await apiClient.get('/auth/me');
     return response.data;
   },
+  updateProfile: async (data) => {
+    const response = await apiClient.put('/auth/me', data);
+    return response.data;
+  },
+  toggleWishlist: async (productId) => {
+    const response = await apiClient.post(`/auth/wishlist/${productId}`);
+    return response.data;
+  },
+  getAllUsers: async () => {
+    const response = await apiClient.get('/auth/users');
+    return response.data;
+  },
   forgotPassword: async (email) => {
     const response = await apiClient.post('/auth/forgot-password', { email });
     return response.data;

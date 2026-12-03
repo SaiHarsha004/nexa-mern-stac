@@ -1,43 +1,79 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
-export const Modal = ({ isOpen, onClose, title, children }) => {
+export const Modal = ({ isOpen, onClose, title, children, maxWidthClass = 'max-w-lg' }) => {
+  const dialogRef = useRef(null);
+  const titleId = useId();
+
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!isOpen && dialog.open) {
+      dialog.close();
     }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
   }, [isOpen]);
+
+  // Fallback for browsers lacking closedby="any" light dismiss
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+
+    let pressedOutside = false;
+    const isOutside = (e) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    const onPointerDown = (e) => {
+      pressedOutside = isOutside(e);
+    };
+    const onPointerUp = (e) => {
+      if (pressedOutside && isOutside(e)) onClose();
+    };
+    dialog.addEventListener('pointerdown', onPointerDown);
+    dialog.addEventListener('pointerup', onPointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', onPointerDown);
+      dialog.removeEventListener('pointerup', onPointerUp);
+    };
+  }, [onClose]);
+
+  const handleCancel = (e) => {
+    e.preventDefault();
+    onClose();
+  };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-      />
-      
-      {/* Modal panel */}
-      <div className="relative bg-surface rounded-xl shadow-xl w-full max-w-md p-6 transform transition-all flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xl font-heading font-semibold text-text-main">{title}</h3>
-          <button 
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={handleCancel}
+      onClose={onClose}
+      {...{ closedby: 'any' }}
+      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-2xl bg-white p-0 text-text-main shadow-2xl border border-slate-100`}
+    >
+      <div className="flex flex-col gap-4 p-6">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <h1 id={titleId} className="text-xl font-heading font-semibold text-text-main">
+            {title}
+          </h1>
+          <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 transition-colors bg-transparent border-0 outline-none p-1 rounded-md hover:bg-slate-100"
+            aria-label="Close modal"
+            className="text-slate-400 hover:text-slate-700 transition-colors p-1.5 rounded-lg hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-black"
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <div className="text-sm text-text-main/80 font-body">
+        <div className="text-sm text-text-main/90 font-body max-h-[75vh] overflow-y-auto pr-1">
           {children}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };

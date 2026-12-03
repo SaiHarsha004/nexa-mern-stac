@@ -46,7 +46,7 @@ const productSchema = new mongoose.Schema({
   variants: [variantSchema],
   averageRating: {
     type: Number,
-    min: [1, 'Rating must be at least 1'],
+    min: [0, 'Rating must be at least 0'],
     max: [5, 'Rating must not exceed 5'],
     default: 0
   },
@@ -71,11 +71,10 @@ const productSchema = new mongoose.Schema({
   timestamps: true
 });
 
-productSchema.pre('save', function(next) {
+productSchema.pre('save', function() {
   if (this.variants && this.variants.length > 0) {
     this.totalStock = this.variants.reduce((acc, variant) => acc + variant.stock, 0);
   }
-  next();
 });
 
 // Explicitly define a robust compound text index for the search engine

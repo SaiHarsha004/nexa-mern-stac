@@ -30,8 +30,14 @@ const AuthProvider = ({ children }) => {
     const data = await authService.login(credentials);
     localStorage.setItem('token', data.accessToken);
     localStorage.setItem('refreshToken', data.refreshToken);
-    setUser(data.user);
-    return data.user;
+    try {
+      const profile = await authService.getCurrentUser();
+      setUser(profile.user);
+      return profile.user;
+    } catch {
+      setUser(data.user);
+      return data.user;
+    }
   };
 
   const register = async (userData) => {
@@ -41,6 +47,18 @@ const AuthProvider = ({ children }) => {
     setUser(data.user);
   };
 
+  const updateProfile = async (profileData) => {
+    const data = await authService.updateProfile(profileData);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const toggleWishlist = async (productId) => {
+    const data = await authService.toggleWishlist(productId);
+    setUser((prev) => (prev ? { ...prev, wishlist: data.wishlist } : prev));
+    return data;
+  };
+
   const logout = () => {
     authService.logout();
     setUser(null);
@@ -48,7 +66,7 @@ const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, loading }}>
+    <AuthContext.Provider value={{ user, login, register, logout, updateProfile, toggleWishlist, loading }}>
       {!loading && children}
     </AuthContext.Provider>
   );

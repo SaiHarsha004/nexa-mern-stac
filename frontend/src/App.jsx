@@ -5,11 +5,9 @@ import { CartProvider } from './contexts/CartContext';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-// Layouts (loaded eagerly since they wrap everything)
 import { CustomerLayout } from './layouts/CustomerLayout';
 import { AdminLayout } from './layouts/AdminLayout';
 
-// Lazy-loaded pages for code splitting
 const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })));
 const SearchResultsPage = lazy(() => import('./pages/SearchResultsPage').then(m => ({ default: m.SearchResultsPage })));
 const Login = lazy(() => import('./pages/Login').then(m => ({ default: m.Login })));
@@ -20,13 +18,14 @@ const Profile = lazy(() => import('./pages/Profile').then(m => ({ default: m.Pro
 const ProductsPage = lazy(() => import('./pages/ProductsPage').then(m => ({ default: m.ProductsPage })));
 const ProductDetails = lazy(() => import('./pages/ProductDetails').then(m => ({ default: m.ProductDetails })));
 const Checkout = lazy(() => import('./pages/Checkout').then(m => ({ default: m.Checkout })));
+const InfoPage = lazy(() => import('./pages/InfoPage').then(m => ({ default: m.InfoPage })));
+const NotFound = lazy(() => import('./pages/NotFound').then(m => ({ default: m.NotFound })));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 const AdminProducts = lazy(() => import('./pages/admin/AdminProducts').then(m => ({ default: m.AdminProducts })));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders').then(m => ({ default: m.AdminOrders })));
 const AdminCustomers = lazy(() => import('./pages/admin/AdminCustomers').then(m => ({ default: m.AdminCustomers })));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings').then(m => ({ default: m.AdminSettings })));
 
-// Loading fallback
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
     <div className="flex flex-col items-center gap-4">
@@ -35,6 +34,20 @@ const PageLoader = () => (
     </div>
   </div>
 );
+
+const INFO_ROUTES = [
+  'about',
+  'sustainability',
+  'careers',
+  'press',
+  'help',
+  'shipping',
+  'returns',
+  'contact',
+  'privacy',
+  'terms',
+  'cookies',
+];
 
 function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -57,6 +70,10 @@ function App() {
                 <Route path="profile" element={<Profile />} />
                 <Route path="product/:id" element={<ProductDetails />} />
                 <Route path="checkout" element={<Checkout />} />
+                {INFO_ROUTES.map((slug) => (
+                  <Route key={slug} path={slug} element={<InfoPage pageKey={slug} />} />
+                ))}
+                <Route path="*" element={<NotFound />} />
               </Route>
 
               {/* Admin Routes */}
@@ -69,7 +86,7 @@ function App() {
               </Route>
             </Routes>
           </Suspense>
-          <ToastContainer position="bottom-right" />
+          <ToastContainer position="bottom-left" autoClose={2500} newestOnTop />
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
